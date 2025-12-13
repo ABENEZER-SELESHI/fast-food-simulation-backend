@@ -1,3 +1,4 @@
+//src/modules/order/order.service.ts
 import { Injectable } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 import { Order } from './entities/order.entity';
@@ -10,43 +11,41 @@ export class OrderService {
 
   constructor(private readonly events: EventBusService) {}
 
-  createOrder(customerId: string | null = null): Order {
-    const o = new Order(uuidv4(), this.nextTicket++, customerId);
-    this.orders.push(o);
-    this.events.emit('order.created', o);
-    return o;
+  createOrder(customerId: string | null): Order {
+    const order = new Order(uuidv4(), this.nextTicket++, customerId);
+    this.orders.push(order);
+    this.events.emit('order.created', order);
+    return order;
   }
 
   startPreparing(orderId: string) {
-    const o = this.orders.find((x) => x.id === orderId);
-    if (o) {
-      o.status = 'preparing';
-      this.events.emit('order.preparing', o);
+    const order = this.orders.find((o) => o.id === orderId);
+    if (order) {
+      order.status = 'preparing';
+      this.events.emit('order.preparing', order);
     }
   }
 
   markReady(orderId: string) {
-    const o = this.orders.find((x) => x.id === orderId);
-    if (o) {
-      o.status = 'ready';
-      o.preparedAt = Date.now();
-      this.events.emit('order.ready', o);
+    const order = this.orders.find((o) => o.id === orderId);
+    if (order) {
+      order.status = 'ready';
+      order.preparedAt = Date.now();
+      this.events.emit('order.ready', order);
     }
   }
 
   markDelivered(orderId: string) {
-    const o = this.orders.find((x) => x.id === orderId);
-    if (o) {
-      o.status = 'delivered';
-      o.deliveredAt = Date.now();
-      this.events.emit('order.delivered', o);
+    const order = this.orders.find((o) => o.id === orderId);
+    if (order) {
+      order.status = 'delivered';
+      order.deliveredAt = Date.now();
+      this.events.emit('order.delivered', order);
     }
   }
 
   getQueue() {
-    return this.orders.filter(
-      (o) => o.status === 'created' || o.status === 'preparing',
-    );
+    return this.orders.filter((o) => o.status === 'preparing');
   }
 
   getReadyOrders() {
